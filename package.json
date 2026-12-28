@@ -1,0 +1,14 @@
+{
+  "name": "esri-rd-world-clock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Esri 全球研发中心时间小工具（非官方）",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/verify.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

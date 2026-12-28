@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Esri 全球研发中心实时时间、跨时区会议时间换算与夏令时切换说明（非官方内部小工具）。" />
+  <title>Esri 全球研发中心时间 · 非官方内部小工具</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230f6b5c'/%3E%3Cpath d='M16 8v8l5 3' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="header-brand">
+        <div class="title-row">
+          <h1>Esri 全球研发中心时间</h1>
+          <span class="unofficial-tag">非官方内部小工具</span>
+        </div>
+        <p class="header-subtitle">14 个全球研发中心实时对照 · 跨时区会议换算 · 自动推算夏令时切换</p>
+      </div>
+      <div class="header-status">
+        <div id="header-mode-badge" class="mode-pill mode-pill--live" aria-live="polite">
+          <span class="mode-dot mode-dot--live" aria-hidden="true"></span>
+          <span>实时同步 · 每秒更新</span>
+        </div>
+        <button type="button" id="header-reset-btn" class="btn-primary btn-primary--active btn-compact" hidden>
+          回到现在
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="converter-panel" aria-labelledby="converter-heading">
+        <div class="converter-header">
+          <h2 id="converter-heading">时间换算</h2>
+          <p class="converter-hint">任选一个研发中心并修改日期或时间，所有地点将按所选日期的时差与夏令时同步换算</p>
+        </div>
+
+        <div class="converter-controls">
+          <div class="control-field">
+            <label for="converter-city">选择地点</label>
+            <select id="converter-city" class="control-input" aria-label="选择换算基准地点"></select>
+          </div>
+          <div class="control-field">
+            <label for="converter-date">选择日期</label>
+            <input id="converter-date" type="date" class="control-input" />
+          </div>
+          <div class="control-field">
+            <label for="converter-time">选择时间（24 小时制）</label>
+            <input id="converter-time" type="time" class="control-input" />
+          </div>
+          <div class="control-field">
+            <button type="button" id="converter-reset-btn" class="btn-primary" disabled>
+              回到现在
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div id="conversion-banner" class="conversion-banner" role="status" aria-live="polite" hidden>
+        <span id="conversion-banner-text">当前显示的是换算结果，并非实时时间</span>
+        <button type="button" id="banner-reset-btn" class="btn-banner">回到现在</button>
+      </div>
+
+      <div id="edge-case-alert" class="edge-alert" role="alert" hidden></div>
+
+      <section id="clocks-section" class="clocks-section" aria-label="各研发中心时间列表">
+        <div class="section-label">
+          <span>核心置顶 · 北京与总部</span>
+          <span>工作日 09:00–18:00 为工作时间</span>
+        </div>
+        <div id="pinned-grid" class="pinned-grid"></div>
+
+        <div class="section-label">
+          <span>其他全球研发中心</span>
+          <span>时差均以北京为基准</span>
+        </div>
+        <div id="other-grid" class="other-grid"></div>
+      </section>
+
+      <section class="rules-section" aria-labelledby="dst-rules-heading">
+        <h2 id="dst-rules-heading">夏令时切换规则说明</h2>
+        <div class="rules-grid">
+          <div class="rule-item">
+            <h3>美国和加拿大</h3>
+            <p>每年 <strong>3 月第二个周日</strong>开始夏令时（时钟拨快 1 小时），<strong>11 月第一个周日</strong>结束夏令时（时钟拨慢 1 小时）。涉及雷德兰兹、渥太华、阿灵顿/华盛顿、波特兰。</p>
+          </div>
+          <div class="rule-item">
+            <h3>欧洲地区</h3>
+            <p>每年 <strong>3 月最后一个周日</strong>开始夏令时（时钟拨快 1 小时），<strong>10 月最后一个周日</strong>结束夏令时（时钟拨慢 1 小时）。涉及苏黎世、斯图加特、维也纳、巴黎、巴塞罗那、爱丁堡、卡迪夫。</p>
+          </div>
+          <div class="rule-item">
+            <h3>墨尔本（南半球）</h3>
+            <p>墨尔本位于南半球，季节与北半球相反，每年 <strong>10 月第一个周日</strong>开始夏令时（拨快 1 小时），<strong>次年 4 月第一个周日</strong>结束夏令时（拨慢 1 小时）。</p>
+          </div>
+        </div>
+        <p class="rules-note">北京与新德里全年不实行夏令时；所有时差与下次切换时间均由浏览器内置 IANA 时区数据库实时推算，不依赖固定写死日期。</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>非官方内部小工具 · 仅供跨时区协作参考</span>
+      <span>时间采用 24 小时制 · 纯本地计算，不依赖外部字体或 CDN</span>
+    </footer>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
